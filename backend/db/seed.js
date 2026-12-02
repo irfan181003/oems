@@ -176,10 +176,12 @@ function seedRecruitment(db) {
     );
     v.run('VAC00001', 'Backend Developer', 'Engineering', 2, 'B.Tech/MCA; 2+ years with Node.js and SQL', 'Open', dates.addDays(today, -20));
     v.run('VAC00002', 'Sales Executive', 'Sales', 1, 'Graduate; 1+ year field sales experience', 'Open', dates.addDays(today, -15));
-    const c = db.prepare('INSERT INTO CANDIDATE (candidate_id, vacancy_id, candidate_name, candidate_email, candidate_phone) VALUES (?, ?, ?, ?, ?)');
-    c.run('CAN00001', 'VAC00001', 'Priya Sen', 'priya.sen@example.com', '9830000001');
-    c.run('CAN00002', 'VAC00001', 'Amit Bose', 'amit.bose@example.com', '9830000002');
-    c.run('CAN00003', 'VAC00002', 'Ritu Ghosh', 'ritu.ghosh@example.com', null);
+    const c = db.prepare(
+      'INSERT INTO CANDIDATE (candidate_id, vacancy_id, candidate_name, candidate_email, candidate_phone, date_of_birth) VALUES (?, ?, ?, ?, ?, ?)'
+    );
+    c.run('CAN00001', 'VAC00001', 'Priya Sen', 'priya.sen@example.com', '9830000001', '1997-05-14');
+    c.run('CAN00002', 'VAC00001', 'Amit Bose', 'amit.bose@example.com', '9830000002', '1995-08-21');
+    c.run('CAN00003', 'VAC00002', 'Ritu Ghosh', 'ritu.ghosh@example.com', null, '1998-03-09');
     const i = db.prepare(
       `INSERT INTO INTERVIEW_SCHEDULE (interview_id, candidate_id, vacancy_id, interview_date, interview_time, interview_venue, interviewer_name, interview_status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`

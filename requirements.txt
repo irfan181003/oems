@@ -1,0 +1,118 @@
+================================================================================
+OEMS (Office Employee Management System) - Requirements, Dependencies & Run Guide
+================================================================================
+
+NOTE: This project is built with Node.js (Express + SQLite) and React (Vite),
+NOT Python. Dependencies are declared in:
+  - backend/package.json  (and backend/package-lock.json)
+  - frontend/package.json (and frontend/package-lock.json)
+Do NOT run `pip install -r requirements.txt` — use `npm install` as shown below.
+
+--------------------------------------------------------------------------------
+1. SYSTEM REQUIREMENTS
+--------------------------------------------------------------------------------
+- Node.js >= 20.x (includes npm)
+  Download: https://nodejs.org/
+  Verify:   node -v
+            npm -v
+
+--------------------------------------------------------------------------------
+2. PACKAGE DEPENDENCIES (managed by npm)
+--------------------------------------------------------------------------------
+Backend (oems/backend/package.json):
+  dependencies:
+    - bcryptjs: ^2.4.3
+    - better-sqlite3: ^12.4.1
+    - cors: ^2.8.5
+    - dotenv: ^16.4.5
+    - express: ^4.21.2
+    - express-rate-limit: ^7.5.0
+    - helmet: ^8.0.0
+    - morgan: ^1.10.0
+    - pdfkit: ^0.15.2
+    - zod: ^4.6.7
+  devDependencies:
+    - supertest: ^7.0.0
+
+Frontend (oems/frontend/package.json):
+  dependencies:
+    - @fontsource/fraunces: ^5.1.0
+    - @fontsource/ibm-plex-mono: ^5.1.0
+    - @fontsource/inter: ^5.1.0
+    - react: ^18.3.1
+    - react-dom: ^18.3.1
+    - react-router-dom: ^6.28.0
+  devDependencies:
+    - @eslint/js: ^9.17.0
+    - @vitejs/plugin-react: ^4.3.4
+    - eslint: ^9.17.0
+    - eslint-plugin-react: ^7.37.2
+    - eslint-plugin-react-hooks: ^5.1.0
+    - globals: ^15.14.0
+    - vite: 6.4.5
+
+--------------------------------------------------------------------------------
+3. FIRST-TIME SETUP & DOWNLOADING DEPENDENCIES
+--------------------------------------------------------------------------------
+Run these commands from inside the `oems` folder.
+
+[Windows PowerShell]
+  # 1. Backend: install dependencies, create .env, seed SQLite database
+  cd backend
+  npm install
+  Copy-Item .env.example .env
+  npm run seed
+  cd ..
+
+  # 2. Frontend: install dependencies and create .env
+  cd frontend
+  npm install
+  Copy-Item .env.example .env
+  cd ..
+
+[macOS / Linux / Git Bash]
+  # 1. Backend: install dependencies, create .env, seed SQLite database
+  cd backend && npm install && cp .env.example .env && npm run seed && cd ..
+
+  # 2. Frontend: install dependencies and create .env
+  cd frontend && npm install && cp .env.example .env && cd ..
+
+--------------------------------------------------------------------------------
+4. RUNNING THE APPLICATION (2 terminals)
+--------------------------------------------------------------------------------
+Start the backend FIRST, then the frontend.
+
+Terminal 1 - Backend API (http://localhost:4000/api):
+  cd oems/backend
+  npm start          # or `npm run dev` to auto-restart on file changes
+
+Terminal 2 - Frontend Web App (http://localhost:5173):
+  cd oems/frontend
+  npm run dev
+
+Open in browser: http://localhost:5173
+
+--------------------------------------------------------------------------------
+5. OTHER USEFUL COMMANDS
+--------------------------------------------------------------------------------
+Backend (inside oems/backend):
+  npm test           # Run backend test suite (uses in-memory SQLite DB)
+  npm run seed       # Re-seed empty tables in data/oems.db
+
+Frontend (inside oems/frontend):
+  npm run lint       # Run ESLint (--max-warnings 0)
+  npm run build      # Build production bundle into frontend/dist/
+  npm run preview    # Preview production build on http://localhost:4173
+
+--------------------------------------------------------------------------------
+6. DEMO LOGINS (created by `npm run seed`)
+--------------------------------------------------------------------------------
+Default password (from backend/.env SEED_PASSWORD): ChangeMe@123
+
+  Role                 Employee ID   Email
+  -------------------  ------------  ---------------------------
+  HR Manager           EMP00001      anita.sharma@example.com
+  Recruitment Officer  EMP00002      rahul.verma@example.com
+  Payroll Officer      EMP00003      priya.nair@example.com
+  Finance Manager      EMP00004      vikram.singh@example.com
+  Employee             EMP00005      sneha.das@example.com (also EMP00006-EMP00010)

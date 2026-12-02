@@ -87,7 +87,8 @@ CREATE TABLE IF NOT EXISTS CANDIDATE (
   vacancy_id      TEXT NOT NULL REFERENCES VACANCY(vacancy_id) CHECK (length(vacancy_id) <= 8),
   candidate_name  TEXT NOT NULL CHECK (length(candidate_name) <= 100),
   candidate_email TEXT NOT NULL CHECK (length(candidate_email) <= 100),
-  candidate_phone TEXT NULL CHECK (length(candidate_phone) <= 10)
+  candidate_phone TEXT NULL CHECK (length(candidate_phone) <= 10),
+  date_of_birth   TEXT NOT NULL
   -- ASSUMPTION A-1: no UNIQUE on vacancy_id (a vacancy has many candidates)
 );
 
