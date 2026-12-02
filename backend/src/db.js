@@ -13,6 +13,10 @@ function openDb(file = config.dbFile) {
   if (file !== ':memory:') db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(fs.readFileSync(SCHEMA_FILE, 'utf8'));
+  const candidateCols = db.prepare('PRAGMA table_info(CANDIDATE)').all();
+  if (!candidateCols.some((c) => c.name === 'date_of_birth')) {
+    db.exec("ALTER TABLE CANDIDATE ADD COLUMN date_of_birth TEXT NOT NULL DEFAULT ''");
+  }
   return db;
 }
 

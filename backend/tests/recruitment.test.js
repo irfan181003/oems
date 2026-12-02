@@ -29,7 +29,13 @@ const vacancy = (over = {}) => ({
 });
 
 async function newCandidate(vacancyId, name = 'Meera Pal') {
-  const r = await post('/candidates', { vacancy_id: vacancyId, candidate_name: name, candidate_email: 'meera@example.com', candidate_phone: '9812345678' });
+  const r = await post('/candidates', {
+    vacancy_id: vacancyId,
+    candidate_name: name,
+    candidate_email: 'meera@example.com',
+    candidate_phone: '9812345678',
+    date_of_birth: '1998-05-10',
+  });
   assert.equal(r.status, 201, JSON.stringify(r.body));
   return r.body.data;
 }
@@ -85,17 +91,34 @@ describe('ASSUMPTION A-3 candidates', () => {
     const c = await newCandidate(v.vacancy_id);
     assert.match(c.candidate_id, /^CAN\d{5}$/);
     assert.equal(c.job_title, 'Software Engineer');
+    assert.equal(c.date_of_birth, '1998-05-10');
 
-    assert.equal((await post('/candidates', { vacancy_id: v.vacancy_id, candidate_name: 'X', candidate_email: 'bad' })).status, 422);
-    assert.equal((await post('/candidates', { vacancy_id: v.vacancy_id, candidate_name: 'X', candidate_email: 'x@example.com', candidate_phone: '98-123' })).status, 422);
-    assert.equal((await post('/candidates', { vacancy_id: 'VAC99999', candidate_name: 'X', candidate_email: 'x@example.com' })).status, 404);
+    assert.equal((await post('/candidates', { vacancy_id: v.vacancy_id, candidate_name: 'X', candidate_email: 'bad', date_of_birth: '1998-05-10' })).status, 422);
+    assert.equal((await post('/candidates', { vacancy_id: v.vacancy_id, candidate_name: 'X', candidate_email: 'x@example.com', candidate_phone: '98-123', date_of_birth: '1998-05-10' })).status, 422);
+    assert.equal((await post('/candidates', { vacancy_id: 'VAC99999', candidate_name: 'X', candidate_email: 'x@example.com', date_of_birth: '1998-05-10' })).status, 404);
 
     const closed = (await post('/vacancies', vacancy())).body.data;
     await post(`/vacancies/${closed.vacancy_id}/close`, {});
-    assert.equal((await post('/candidates', { vacancy_id: closed.vacancy_id, candidate_name: 'X', candidate_email: 'x@example.com' })).status, 409);
+    assert.equal((await post('/candidates', { vacancy_id: closed.vacancy_id, candidate_name: 'X', candidate_email: 'x@example.com', date_of_birth: '1998-05-10' })).status, 409);
 
     const list = await get(`/candidates?vacancy_id=${v.vacancy_id}`);
     assert.deepEqual(list.body.data.map((x) => x.candidate_id), [c.candidate_id]);
+  });
+
+  test('candidate date_of_birth is required and candidate must be > 18 years old', async () => {
+    const v = (await post('/vacancies', vacancy())).body.data;
+    const base = { vacancy_id: v.vacancy_id, candidate_name: 'Age Check', candidate_email: 'age@example.com' };
+
+    assert.equal((await post('/candidates', base)).status, 422, 'missing date_of_birth');
+    assert.equal((await post('/candidates', { ...base, date_of_birth: '2000-02-30' })).status, 422, 'invalid date');
+    assert.equal((await post('/candidates', { ...base, date_of_birth: day(1) })).status, 422, 'future date');
+    assert.equal((await post('/candidates', { ...base, date_of_birth: dates.addYears(today, -17) })).status, 422, 'under 18');
+    assert.equal((await post('/candidates', { ...base, date_of_birth: dates.addYears(today, -18) })).status, 422, 'exactly 18 is not > 18');
+
+    const over18Dob = dates.addDays(dates.addYears(today, -18), -1);
+    const okRes = await post('/candidates', { ...base, date_of_birth: over18Dob });
+    assert.equal(okRes.status, 201, JSON.stringify(okRes.body));
+    assert.equal(okRes.body.data.date_of_birth, over18Dob);
   });
 });
 

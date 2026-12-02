@@ -105,6 +105,7 @@ export const HINTS = {
   contribution_amount: 'Rupees, zero or more',
   positions: 'At least 1',
   candidate_phone: 'Digits only, optional',
+  candidate_dob: 'Candidate must be over 18 years old',
   interview_date: 'Not in the past',
   interview_time: 'hh:mm',
   offered_salary: 'Rupees, greater than zero',
